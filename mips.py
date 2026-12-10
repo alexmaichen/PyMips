@@ -82,7 +82,7 @@ r: dict[str, str] = {
 	"temp6": "$t6",
 	"temp7": "$t7",
 
-	# restore the state of these registers whenever you return. see these as your local variables within a certain function-call. save on procedure entry, restore saved state at proc exit https://stackoverflow.com/questions/20111326/mips-assembly-language-temporary-register-vs-saved-registers
+	# restore the state of these registers whenever you return. see these as your local variables within a certain function-call. save on procedure entry, restore saved state at procedure exit https://stackoverflow.com/questions/20111326/mips-assembly-language-temporary-register-vs-saved-registers
 	"saved0": "$s0",
 	"saved1": "$s1",
 	"saved2": "$s2",
@@ -96,47 +96,60 @@ r: dict[str, str] = {
 	"temp8": "$t8",
 	"temp9": "$t9",
 
-	# never modify
-	"OSonly1": "$k0",
-	"OSonly2": "$k1",
-	"globalptr": "$gp",
+	# never modify, else things will break
+	"kernel1": "$k0",
+	"kernel2": "$k1", # this one is to my knowledge only ever written-to once and accessed once (both in the kernel text-segment), you still should never ever write to it though or things will break
+	"globalptr": "$gp", # start of global data-segment
 	"stackptr": "$sp", # this gives the address of the top of the stack, written to any time "sw", "lw", "sb" or "lb" are used.
-	"frameptr": "$fp",
-	"returnaddr": "$ra", #
+	"frameptr": "$fp", #TODO
+	"returnaddr": "$ra", # this is written-to with the destination-address whenever $pc reads a jal or jalr instruction
 
-	# these registers can handle floats. these registers use the FPU instead of the CPU. https://stackoverflow.com/questions/14902712/what-number-registers-are-the-floating-point-registers-in-mips
-	"float0": "$f0",
-	"float1": "$f1",
-	"float2": "$f2",
-	"float3": "$f3",
-	"float4": "$f4",
-	"float5": "$f5",
-	"float6": "$f6",
-	"float7": "$f7",
-	"float8": "$f8",
-	"float9": "$f9",
-	"float10": "$f10",
-	"float11": "$f11",
-	"float12": "$f12",
-	"float13": "$f13",
-	"float14": "$f14",
-	"float15": "$f15",
-	"float16": "$f16",
-	"float17": "$f17",
-	"float18": "$f18",
-	"float19": "$f19",
-	"float20": "$f20",
-	"float21": "$f21",
-	"float22": "$f22",
-	"float23": "$f23",
-	"float24": "$f24",
-	"float25": "$f25",
-	"float26": "$f26",
-	"float27": "$f27",
-	"float28": "$f28",
-	"float29": "$f29",
-	"float30": "$f30",
-	"float31": "$f31",
+	# the following f registers store floats, and have a similar structure as the ones for integers. these registers use the FPU instead of the CPU, have an f-prefix in front of their number, and have no conventional name. https://stackoverflow.com/questions/14902712/what-number-registers-are-the-floating-point-registers-in-mips
+
+	# the 4 arguments
+	"floatrv0": "$f0",
+	"floatrv1": "$f1",
+	"floatrv2": "$f2",
+	"floatrv3": "$f3",
+
+	# first 8 temporary registers
+	"floattemp0": "$f4",
+	"floattemp1": "$f5",
+	"floattemp2": "$f6",
+	"floattemp3": "$f7",
+	"floattemp4": "$f8",
+	"floattemp5": "$f9",
+	"floattemp6": "$f10",
+	"floattemp7": "$f11", # the table listed at https://stackoverflow.com/questions/54351149/why-are-the-temporary-registers-split-in-the-mips-isa does not contain $f11 AT ALL, though I can only guess this was an accident so I am calling it floattemp7 instead (matching the block of 8 temp integer registers). the table also does not contain $f15 and $f19 either, not sure what the deal with those is
+
+	# arguments
+	# the above table says "two arguments" but then includes 3 registers in the range ($f12 to $f14) #TODO
+	"floatarg0": "$f12",
+	"floatarg1": "$f13",
+
+	# assuming the range above is supposed to be 2 long ($f12 to $f13), this leaves these two unaccounted for. to match the integer register layout, I will include them with the floatargs for now #TODO
+	"floatarg2": "$f14",
+	"floatarg3": "$f15",
+
+	# 3 or 4 more (unsure) temporary registers
+	"floattemp8": "$f16",
+	"floattemp9": "$f17",
+	"floattemp10": "$f18",
+	"floattemp11": "$f19", # this one isn't included in any range according to the table but my best guess is this being a temp-register too, since this forms a block of 4 this way which makes far more sense from a binary counting perspective #TODO
+
+	# 12 saved registers
+	"floatsaved0": "$f20",
+	"floatsaved1": "$f21",
+	"floatsaved2": "$f22",
+	"floatsaved3": "$f23",
+	"floatsaved4": "$f24",
+	"floatsaved5": "$f25",
+	"floatsaved6": "$f26",
+	"floatsaved7": "$f27",
+	"floatsaved8": "$f28",
+	"floatsaved9": "$f29",
+	"floatsaved10": "$f30",
+	"floatsaved11": "$f31",
 }
 """
 registers
